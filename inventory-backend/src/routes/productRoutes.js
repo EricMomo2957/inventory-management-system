@@ -1,26 +1,26 @@
 const express = require('express');
 const router = express.Router();
-const { 
-    getProducts, 
-    createProduct, 
-    updateProduct, 
-    deleteProduct 
-} = require('../controllers/productController');
-const { protect, authorize } = require('../middleware/authMiddleware');
 
-// Public or General Access: All logged-in users can see products
-router.get('/', protect, getProducts);
+// 1. Import the controller
+// Note: We import the whole object so we can use productController.methodName
+const productController = require('../controllers/productController');
 
-// Protected: Only Admins and Managers can add, edit, or delete products
-router.post('/', protect, authorize('Admin', 'Manager'), createProduct);
-router.put('/:id', protect, authorize('Admin', 'Manager'), updateProduct);
-router.delete('/:id', protect, authorize('Admin'), deleteProduct); // Only Admin can delete
+// 2. Import the middlewares
+// Path: ../middlewares/auth.middleware.js (Ensure the 's' in middlewares and the dot)
+const { protect, authorize } = require('../middlewares/auth.middleware');
+
+// --- ROUTES ---
+
+// GET /api/products - All authenticated users can view inventory
+router.get('/', protect, productController.getProducts);
+
+// POST /api/products - Only Admin and Manager can add new items
+router.post('/', protect, authorize('Admin', 'Manager'), productController.createProduct);
+
+// PUT /api/products/:id - Only Admin and Manager can update stock/details
+router.put('/:id', protect, authorize('Admin', 'Manager'), productController.updateProduct);
+
+// DELETE /api/products/:id - Restricted to Admin only
+router.delete('/:id', protect, authorize('Admin'), productController.deleteProduct);
 
 module.exports = router;
-
-const { 
-    getProducts, 
-    createProduct, 
-    updateProduct, 
-    deleteProduct 
-} = require('../controllers/productController');

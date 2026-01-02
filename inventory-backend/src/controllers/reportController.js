@@ -1,12 +1,12 @@
 const db = require('../config/db'); // Your DB connection
 
-exports.getDashboardSummary = async (req, res) => {
+const getDashboardStats = async (req, res) => {
     try {
         // 1. Get Total Products count
         const [productCount] = await db.query('SELECT COUNT(*) as total FROM products');
 
         // 2. Get Low Stock Count (where stock is less than 10)
-        const [lowStock] = await db.query('SELECT COUNT(*) as total FROM products WHERE quantity < 10');
+        const [lowStock] = await db.query('SELECT COUNT(*) as total FROM products WHERE current_stock < 10');
 
         // 3. Get 5 Recent Stock Movements with product names
         const [recentLogs] = await db.query(`
@@ -23,7 +23,12 @@ exports.getDashboardSummary = async (req, res) => {
             recentLogs: recentLogs
         });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Server error fetching dashboard data' });
+        console.error("Dashboard Stats Error:", error);
+        res.status(500).json({ message: 'Server error fetching dashboard data', error: error.message });
     }
+};
+
+// CRITICAL: This export name MUST match what you use in reportRoutes.js
+module.exports = {
+    getDashboardStats
 };

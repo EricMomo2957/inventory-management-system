@@ -1,25 +1,33 @@
 const express = require('express');
 const cors = require('cors');
-const reportRoutes = require('./routes/report.routes');
+
+// 1. Import Routes - Ensure these match your actual file names in src/routes/
+// If you deleted the '.routes' version, use: require('./routes/productRoutes')
+const reportRoutes = require('./routes/reportRoutes'); 
 const stockRoutes = require('./routes/stock.routes');
-const productRoutes = require('./routes/product.routes');
-// Import other routes as you build them
+const productRoutes = require('./routes/productRoutes');
+const authRoutes = require('./routes/auth.routes'); 
 
 const app = express();
 
-// Middleware
-app.use(cors()); // Allows your React app (port 5173) to talk to this server (port 5000)
-app.use(express.json()); // Allows the server to read JSON sent from the frontend
+// 2. Middleware
+app.use(cors()); // Allows React (port 5173) to communicate with this server
+app.use(express.json()); // Allows the server to parse JSON from your forms
 
-// Routes
+// 3. Register API Routes
 app.use('/api/reports', reportRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/auth', authRoutes);
 
-// Global Error Handler
+// 4. Global Error Handler
+// This catches any server-side crashes so the backend doesn't just die
 app.use((err, req, res, next) => {
     console.error(err.stack);
-    res.status(500).json({ message: 'Something went wrong on the server!' });
+    res.status(500).json({ 
+        message: 'Something went wrong on the server!',
+        error: process.env.NODE_ENV === 'development' ? err.message : {}
+    });
 });
 
 module.exports = app;

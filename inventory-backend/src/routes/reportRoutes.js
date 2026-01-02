@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { getDashboardSummary } = require('../controllers/reportController');
-const { protect, authorize } = require('../middleware/authMiddleware');
+const reportController = require('../controllers/reportController'); // Ensure file name is correct
+const { protect, authorize } = require('../middlewares/auth.middleware');
 
-// Only Admins, Managers, and Auditors should see the full summary
-router.get('/dashboard-summary', protect, getDashboardSummary);
+// Fix: Verify reportController.getDashboardStats exists
+router.get('/stats', protect, authorize('Admin', 'Manager', 'Auditor'), reportController.getDashboardStats);
 
 module.exports = router;

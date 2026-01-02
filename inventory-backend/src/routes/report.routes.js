@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
+// Ensure the controller name matches your file exactly (report.controller.js)
 const reportController = require('../controllers/report.controller');
-const auth = require('../middlewares/auth.middleware');
-const checkRole = require('../middlewares/role.middleware');
+// Import both functions from your updated auth.middleware.js
+const { protect, authorize } = require('../middlewares/auth.middleware');
 
-// Only allow Admin, Manager, or Auditor to see reports
-router.get('/stats', auth, checkRole(['Admin', 'Manager', 'Auditor']), reportController.getDashboardStats);
+// Use 'protect' to verify the user and 'authorize' to check their role
+router.get('/stats', protect, authorize('Admin', 'Manager', 'Auditor'), reportController.getDashboardStats);
 
 module.exports = router;
